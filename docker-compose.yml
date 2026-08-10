@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # 挂载两个站点的 dist 目录
+      - ./Insane@WebSite/dist:/srv/site:ro
+      - ./Personal-blog/dist:/srv/blog:ro
+      # 挂载 Caddy 配置
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # 持久化证书和配置
+      - caddy_data:/data
+      - caddy_config:/config
+    # 设置时区（可选）
+    environment:
+      - TZ=Asia/Shanghai
+
+networks:
+  default:
+    name: caddy-network
+
+volumes:
+  caddy_data:
+  caddy_config:
